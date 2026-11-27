@@ -1,7 +1,9 @@
-tuz: tuz.s
-	as -o tuz.o tuz.s
-	ld -s -o tuz tuz.o
-	rm -f tuz.o
+all: tuz megoszt
+
+%: %.s
+	as -o $@.o $<
+	ld -s -o $@ $@.o
+	rm -f $@.o
 
 clean:
-	rm -f tuz tuz.o
+	rm -f tuz megoszt *.o
