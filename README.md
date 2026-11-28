@@ -1,37 +1,42 @@
 # asm-tuz
 
-Két program tiszta x86-64 Linux assemblyben (GNU `as`, Intel szintaxis). Nincs libc, csak syscallok, a binárisok 9–11 KB-osak.
+Two programs in pure x86-64 Linux assembly (GNU `as`, Intel syntax). No libc, only syscalls. The binaries are 9–11 KB.
 
 ```sh
 make
 ```
 
-## megoszt – fájlmegosztó webszerver
+## megoszt – file sharing web server
 
 ```sh
-./megoszt 8080 ~/Letöltések
+./megoszt 8080 ~/Downloads
 ```
 
-Telefonról vagy másik gépről: `http://<gép-IP>:8080/`.
+From a phone or another computer: `http://<computer-IP>:8080/`.
 
-- mappalista kattintható linkekkel, almappák, ékezetes és szóközös nevek
-- `index.html` egy mappában: weboldalként szolgálja ki (statikus oldalak gyors tesztelése)
-- `sendfile` – a nagy fájlok másolás nélkül mennek ki; `fork` kapcsolatonként, párhuzamos letöltés
-- Content-Type a kiterjesztés alapján (html, css, js, képek, videó, hang, pdf, zip…)
-- minden kérés kiírva a terminálra
+- Directory listing with clickable links, subfolders, names with accents and spaces
+- If a folder has an `index.html`, it is served as a web page (handy for testing static sites)
+- `sendfile`: large files go out without copying; one `fork` per connection, so downloads run in parallel
+- Content-Type from the file extension (html, css, js, images, video, audio, pdf, zip…)
+- Every request is printed to the terminal
 
-Védelem:
-- `..` és minden ponttal kezdődő név (`.ssh`, `.env`, `.git`) tiltva, kódolt formában is (`%2e%2e`) → 403
-- `%00` → 400, csak `GET` → egyébként 405
-- a fájlnevek HTML- és URL-escape-elve a listában (nincs XSS fájlnévből)
-- 15 s olvasási időkorlát kapcsolatonként
+Protection:
 
-**Figyelem:** a `0.0.0.0`-n figyel, a hálózaton bárki elérheti, aki látja a gépet. Nincs jelszó és nincs HTTPS: csak megbízható hálózaton, csak arra az időre fusson, amíg kell.
+- `..` and every name starting with a dot (`.ssh`, `.env`, `.git`) are blocked, also in encoded form (`%2e%2e`) → 403
+- `%00` → 400; only `GET` is allowed, anything else → 405
+- File names are HTML- and URL-escaped in the listing, so a file name cannot inject HTML
+- 15-second read timeout per connection
 
-## tuz – tűz-effekt a terminálban
+**Warning:** it listens on `0.0.0.0`, so anyone who can see the computer on the network can reach it. There is no password and no HTTPS. Run it only on a trusted network and only while you need it.
+
+## tuz – fire effect in the terminal
 
 ```sh
-./tuz      # kilépés: q, Esc vagy Ctrl+C
+./tuz      # quit: q, Esc or Ctrl+C
 ```
 
-256 színű ANSI paletta, xorshift32 véletlen, nyers terminálmód, átméretezés követése.
+256-colour ANSI palette, xorshift32 random numbers, raw terminal mode, follows window resizing.
+
+## License
+
+See [LICENSE](LICENSE).
